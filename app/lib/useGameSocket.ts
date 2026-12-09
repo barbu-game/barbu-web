@@ -51,10 +51,17 @@ export function useGameSocket() {
     const ws = new WebSocket(urlRef.current ?? gameWsUrl());
     wsRef.current = ws;
     ws.onopen = () => {
+      if (wsRef.current !== ws) return;
       setStatus("open");
       onReady();
     };
     ws.onclose = () => {
+      // A superseded socket (e.g. the one suspended by mobile backgrounding) can report its close
+      // after its replacement is open; it must not flip the live connection to "closed".
+      if (wsRef.current !== ws) {
+        intentionalCloseRef.current = false;
+        return;
+      }
       if (intentionalCloseRef.current) {
         intentionalCloseRef.current = false;
         return; // handler-driven handoff: it reopens the socket itself
