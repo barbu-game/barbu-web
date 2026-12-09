@@ -765,13 +765,15 @@ export function GameOver({
     <div data-testid="final-standings">
       <h2 className="mb-4 text-center text-lg font-semibold">{t("over.finalStandings")}</h2>
       <ol>
-        {standings.map((s) => {
+        {standings.map((s, i) => {
           const elo = eloBySeat.get(s.seat);
+          let first = i;
+          while (first > 0 && standings[first - 1].total === s.total) first--;
           return (
               <RankingRow
                 key={s.seat}
                 testId="standing-row"
-                rank={s.rank}
+                rank={first + 1}
                 name={s.name}
                 you={s.seat === state.yourSeat}
                 value={<span className="font-semibold">{num(s.total)}</span>}
